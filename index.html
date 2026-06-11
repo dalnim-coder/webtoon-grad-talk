@@ -134,6 +134,39 @@ body.editmode .ce:focus{outline:2px solid var(--accent2);background:rgba(124,92,
   font-size:12.5px;font-weight:800;padding:8px 14px;border-radius:9px;opacity:0;transition:opacity .3s;pointer-events:none}
 .saved-flash.show{opacity:1}
 
+/* ===== brand logos ===== */
+.card-logos{display:flex;gap:9px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.blogo{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;
+  background:color-mix(in srgb,var(--c) 15%,#11131d);border:1px solid color-mix(in srgb,var(--c) 42%,transparent)}
+.blogo svg{width:22px;height:22px;fill:var(--c)}
+.wlogo{font-weight:800;font-size:12px;letter-spacing:.01em;color:#00DC64;
+  border:1px solid #00DC64;padding:8px 10px;border-radius:9px;line-height:1}
+
+/* ===== image slots (내 작품 업로드) ===== */
+.imgslot{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);
+  background:#11131d;display:flex;align-items:center;justify-content:center}
+.imgslot:not(.has){display:none}
+body.editmode .imgslot{display:flex}
+.imgslot.portrait{width:300px;aspect-ratio:3/4;flex:none}
+.imgslot.banner{width:100%;max-width:560px;aspect-ratio:16/8;margin:28px auto 0}
+.slot-img{width:100%;height:100%;object-fit:cover;display:none}
+.imgslot.has .slot-img{display:block}
+.imgslot.has .slot-ph{display:none}
+.slot-ph{display:flex;flex-direction:column;align-items:center;gap:12px;color:#5c6178;
+  font-size:13px;font-weight:600;text-align:center;padding:20px;line-height:1.5}
+.slot-ph svg{width:52px;height:64px;color:#454a63}
+.imgslot.drag{border-color:var(--accent2);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 32%,transparent)}
+.slot-btn{position:absolute;bottom:10px;right:10px;display:none;align-items:center;gap:6px;cursor:pointer;
+  background:rgba(13,14,20,.82);border:1px solid var(--line);border-radius:10px;padding:7px 12px;
+  font-size:12.5px;font-weight:700;color:var(--ink)}
+body.editmode .slot-btn{display:inline-flex}
+.cover-inner{display:flex;align-items:center;gap:clamp(28px,5vw,56px)}
+.cover-text{flex:1;min-width:0}
+@media(max-width:760px){
+  .cover-inner{flex-direction:column-reverse;align-items:flex-start}
+  .imgslot.portrait{width:100%;max-width:280px}
+}
+
 @media(max-width:760px){
   .g3,.g2,.stats{grid-template-columns:1fr 1fr}
   .bar-row{grid-template-columns:96px 1fr 50px;gap:10px}
@@ -156,16 +189,26 @@ body.editmode .ce:focus{outline:2px solid var(--accent2);background:rgba(124,92,
 
   <!-- 0. COVER -->
   <section class="slide" style="--accent:#7c5cff;--accent2:#00d4ff">
-    <div class="inner">
-      <span class="kicker reveal" style="--d:.05s">목원대 웹툰학과 · 졸업반 특강</span>
-      <h1 class="reveal" style="--d:.15s">현업 실무<br><span class="hl">솔직 토크</span></h1>
-      <p class="lead reveal" style="--d:.3s">학교가 못 알려준 거, 오늘 다 풀고 나갈게요.<br>
-        20년차 현업 작가가 데뷔·돈·계약·멘탈을 있는 그대로.</p>
-      <div class="chips reveal" style="--d:.45s">
-        <span class="chip">⏱ 90분 (토크 60 · Q&amp;A 30)</span>
-        <span class="chip">🎤 dalnim · 20년차</span>
-        <span class="chip"><b>슬라이드 9</b>장</span>
+    <div class="inner cover-inner">
+      <div class="cover-text">
+        <span class="kicker reveal" style="--d:.05s">목원대 웹툰학과 · 졸업반 특강</span>
+        <h1 class="reveal" style="--d:.15s">현업 실무<br><span class="hl">솔직 토크</span></h1>
+        <p class="lead reveal" style="--d:.3s">학교가 못 알려준 거, 오늘 다 풀고 나갈게요.<br>
+          20년차 현업 작가가 데뷔·돈·계약·멘탈을 있는 그대로.</p>
+        <div class="chips reveal" style="--d:.45s">
+          <span class="chip">⏱ 90분 (토크 60 · Q&amp;A 30)</span>
+          <span class="chip">🎤 dalnim · 20년차</span>
+          <span class="chip"><b>슬라이드 9</b>장</span>
+        </div>
       </div>
+      <figure class="imgslot portrait reveal" data-slot="cover" style="--d:.4s">
+        <img class="slot-img" alt="대표작 이미지">
+        <div class="slot-ph">
+          <svg viewBox="0 0 64 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="4" y="4" width="56" height="34" rx="3"/><circle cx="19" cy="17" r="4.5"/><path d="M9 34l13-12 8 7 9-9 16 15"/><rect x="4" y="44" width="26" height="32" rx="3"/><rect x="34" y="44" width="26" height="14" rx="3"/><rect x="34" y="62" width="26" height="14" rx="3"/></svg>
+          <span>여기에 내 웹툰 이미지<br>드래그하거나 클릭</span>
+        </div>
+        <label class="slot-btn">🖼 이미지<input type="file" accept="image/*" hidden></label>
+      </figure>
     </div>
   </section>
 
@@ -194,9 +237,9 @@ body.editmode .ce:focus{outline:2px solid var(--accent2);background:rgba(124,92,
       <p class="lead reveal" style="--d:.2s">100미터를 11초에 뛰는 거랑, 그 속도로 42km 뛰는 건 다른 종목이에요.<br>
         지금 잘하는 건 100미터. 현업은 마라톤.</p>
       <div class="grid g3">
-        <div class="card reveal" style="--d:.35s"><div class="num">네이버</div><h3>공모전 루트</h3><p>도전 → 베도 → 정식연재. 슈퍼루키전 등 공모전이 주류화.</p></div>
-        <div class="card reveal" style="--d:.45s"><div class="num">카카오</div><h3>CP·스튜디오</h3><p>자유연재 '스테이지' 종료. <b style="color:var(--accent2)">CP 경유가 사실상 주류.</b></p></div>
-        <div class="card reveal" style="--d:.55s"><div class="num">글로벌</div><h3>직접 진출</h3><p>WEBTOON·Tapas·Tappytoon. 수출 1위는 일본(49.5%).</p></div>
+        <div class="card reveal" style="--d:.35s"><div class="card-logos"><span class="blogo" style="--c:#03C75A"><svg viewBox="0 0 24 24"><path d="M16.273 12.845 7.376 0H0v24h7.726V11.156L16.624 24H24V0h-7.727v12.845Z"/></svg></span><span class="wlogo">WEBTOON</span></div><div class="num">네이버웹툰</div><h3>공모전 루트</h3><p>도전 → 베도 → 정식연재. 슈퍼루키전 등 공모전이 주류화.</p></div>
+        <div class="card reveal" style="--d:.45s"><div class="card-logos"><span class="blogo" style="--c:#FFCD00"><svg viewBox="0 0 24 24"><path d="M3.0743 10.4403l.655.4728-1.6101 2.0192 1.8647 2.2373-.646.5004-2.201-2.6924zm-2.2376 5.102H0V8.5121l.8367-.182zm20.944-4.3837c-.4364 0-.7715.1637-1.0049.4912-.2338.3274-.3505.8064-.3505 1.437 0 .6247.1167 1.096.3505 1.4143.2334.3183.5685.4775 1.0049.4775.4423 0 .7804-.1593 1.0143-.4775.2332-.3182.35-.7896.35-1.4142 0-.6307-.1168-1.1097-.35-1.4371-.234-.3275-.572-.4912-1.0143-.4912m0-.673c.691 0 1.234.2245 1.6277.673.3944.4488.5916 1.0915.5916 1.9283 0 .8244-.1955 1.4583-.5868 1.901-.3909.4422-.9356.6637-1.6325.6637-.691 0-1.234-.2215-1.6277-.6638-.3944-.4426-.5916-1.0765-.5916-1.901 0-.8367.1984-1.4794.5957-1.9282.3973-.4485.9385-.673 1.6236-.673m-5.534 4.4658a1.496 1.496 0 0 0 .3576-.0456 2.8804 2.8804 0 0 0 .3713-.1181 2.0066 2.0066 0 0 0 .3488-.1774 2.0778 2.0778 0 0 0 .2895-.2229v-1.1641h-.8693c-.441 0-.7626.0758-.9645.2274-.2025.1516-.3031.391-.3031.7185 0 .5214.2563.7822.7697.7822m-1.5704-.7458c0-.5032.1682-.887.5045-1.1504.337-.2638.826-.396 1.4691-.396h.964v-.3182c0-.77-.3393-1.155-1.0185-1.155-.2184 0-.447.0304-.6869.091-.2398.0608-.4594.1365-.659.2274l-.2457-.5913c.2487-.1394.517-.2469.8047-.323.2878-.0754.5685-.1136.8414-.1136 1.176 0 1.7646.6276 1.7646 1.8826v3.1833h-.6188l-.1-.5457c-.2488.2001-.5134.3547-.796.464-.2817.1092-.55.1637-.8046.1637-.4429 0-.7899-.1258-1.0416-.3775-.2515-.2517-.3772-.5987-.3772-1.0413m-1.6508-3.7653l.655.4728-1.6095 2.0192 1.864 2.2373-.6454.5004-2.201-2.6924zm-2.237 5.102h-.8367V8.5121l.8368-.182zm-4.4936-.5909c.1148 0 .2339-.0151.3576-.0456a2.8794 2.8794 0 0 0 .3713-.1181 1.9842 1.9842 0 0 0 .3488-.1774 2.0477 2.0477 0 0 0 .29-.2229v-1.1641h-.8698c-.4404 0-.762.0758-.9645.2274-.202.1516-.3031.391-.3031.7185 0 .5214.2563.7822.7697.7822m-1.5704-.7458c0-.5032.1682-.887.5052-1.1504.3363-.2638.826-.396 1.4684-.396h.9646v-.3182c0-.77-.3399-1.155-1.019-1.155-.218 0-.4471.0304-.6863.091-.2398.0608-.4595.1365-.6597.2274l-.2457-.5913c.2487-.1394.517-.2469.8053-.323.2878-.0754.5684-.1136.8408-.1136 1.1766 0 1.7646.6276 1.7646 1.8826v3.1833h-.6182l-.1001-.5457c-.2487.2001-.514.3547-.7958.464-.282.1092-.5501.1637-.8053.1637-.4423 0-.7893-.1258-1.041-.3775-.2516-.2517-.3778-.5987-.3778-1.0413Z"/></svg></span></div><div class="num">카카오웹툰</div><h3>CP·스튜디오</h3><p>자유연재 '스테이지' 종료. <b style="color:var(--accent2)">CP 경유가 사실상 주류.</b></p></div>
+        <div class="card reveal" style="--d:.55s"><div class="card-logos"><span class="blogo" style="--c:#00C300"><svg viewBox="0 0 24 24"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg></span><span class="blogo" style="--c:#FFCE21"><svg viewBox="0 0 24 24"><path d="M7.67 1.56c.282-.134.542-.338.81-.513.253-.163.54-.436.894-.33.103.296-.162.503-.331.662-.538.511-1.154.975-1.72 1.456A240.349 240.349 0 0 1 1.5 7.598a7.406 7.406 0 0 1-.612.445c-.183.118-.456.359-.71.165.071-.337.306-.567.512-.778.213-.216.414-.446.629-.66-.248-.427-.473-.821-.662-1.274-.186-.449-.378-.971-.38-1.554-.002-1.109.635-2.043 1.34-2.68C2.34.61 3.306.066 4.429.006 6.015-.078 6.933.71 7.67 1.56zM22.669 16.726c.156.092.47.098.595.246.099.115.144.486.182.744.203 1.296.287 2.808.332 4.219.008.266.016.583.016.891 0 .298.06.704 0 .91-.041.147-.24.194-.363.264a56.558 56.558 0 0 0-.065-2.843c-.124-.101-.444-.047-.464-.166-.044-.252.267-.09.447-.065-.045-1.272-.177-2.46-.33-3.623-.147-.074-.336-.105-.498-.164-.252.259-.636.939-1.223.81-.22-.047-.363-.342-.464-.545a3.243 3.243 0 0 1-.265-.744c-4.88-.936-11.589-1.016-16.502-.05-.153.655-.43 2.053-1.34 1.52a2.014 2.014 0 0 1-.81-.991 8.31 8.31 0 0 1-.547.133c-.192 1.084-.288 2.268-.346 3.489.166.01.416-.122.595-.1.004.066.028.114.033.18-.166.106-.437.105-.645.166a45.286 45.286 0 0 0-.066 2.976c-.08.022-.273-.122-.347-.213.064-2.301.179-4.553.363-6.732.28-.087.568-.17.844-.264-.04-.383-.117-.827.05-1.09.14-.224.531-.352.81-.432.99-.28 1.979-.05 2.63.413.14.102.247.239.396.299.025-.09-.094-.15-.149-.199-.567-.511-1.498-.958-2.612-.761-.348-1.09-.79-2.142-.794-3.538-.005-1.553.562-2.899 1.205-3.953.66-1.078 1.541-1.954 2.498-2.645a11.504 11.504 0 0 1 8.087-2.051c3.01.369 5.008 1.79 6.45 3.853.69.99 1.248 2.174 1.62 3.524.374 1.352.378 3.098-.05 4.53-1.383-.283-2.637.15-3.125 1.026-.004.015-.016.017-.016.033.498-.678 1.736-1.168 2.976-.86.328.082.746.2.908.43.224.317.122.989-.016 1.373z"/></svg></span><span class="wlogo">WEBTOON</span></div><div class="num">글로벌</div><h3>직접 진출</h3><p>WEBTOON·Tapas·Tappytoon. 수출 1위는 일본(49.5%).</p></div>
       </div>
     </div>
   </section>
@@ -296,6 +339,14 @@ body.editmode .ce:focus{outline:2px solid var(--accent2);background:rgba(124,92,
       <p class="big-quote reveal" style="--d:.2s">잘 그리는 사람이<br>살아남는 게 아니에요.<br><span class="hl">안 그만두는 사람이<br>작가가 돼요.</span></p>
       <p class="lead reveal" style="--d:.5s;text-align:center">깨지는 게 끝이 아니에요. 깨지고도 다시 그리는 게 작가예요.<br>
         졸업 축하해요. 끝까지 그려요 — 막히면 연락해요. 진심이에요. 🖤</p>
+      <figure class="imgslot banner reveal" data-slot="ending" style="--d:.7s">
+        <img class="slot-img" alt="작품 이미지">
+        <div class="slot-ph">
+          <svg viewBox="0 0 64 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="4" y="4" width="56" height="34" rx="3"/><circle cx="19" cy="17" r="4.5"/><path d="M9 34l13-12 8 7 9-9 16 15"/><rect x="4" y="44" width="26" height="32" rx="3"/><rect x="34" y="44" width="26" height="14" rx="3"/><rect x="34" y="62" width="26" height="14" rx="3"/></svg>
+          <span>여기에 내 작품 한 컷<br>드래그하거나 클릭</span>
+        </div>
+        <label class="slot-btn">🖼 이미지<input type="file" accept="image/*" hidden></label>
+      </figure>
     </div>
   </section>
 
@@ -423,9 +474,38 @@ editBtn.onclick=()=>setEdit(!editing);
 
 let saveT;
 function flashSaved(){flash.classList.add('show');clearTimeout(flash._t);flash._t=setTimeout(()=>flash.classList.remove('show'),1200);}
-deck.addEventListener('input',()=>{
-  clearTimeout(saveT);
-  saveT=setTimeout(()=>{ localStorage.setItem(LS_KEY,serializeDeck()); flashSaved(); },400);
+function persist(){
+  try{ localStorage.setItem(LS_KEY,serializeDeck()); flashSaved(); }
+  catch(e){ alert('브라우저 저장공간이 꽉 찼어요. 이미지 개수를 줄이거나 💾 내보내기로 백업해줘.'); }
+}
+deck.addEventListener('input',()=>{ clearTimeout(saveT); saveT=setTimeout(persist,400); });
+
+/* 내 작품 이미지 업로드 — 드래그&드롭 또는 클릭. 자동 축소 후 임베드, 자동 저장 */
+function embedImage(file,slot){
+  if(!file || file.type.indexOf('image/')!==0) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const img=new Image();
+    img.onload=()=>{
+      const maxW=1100; let w=img.width,h=img.height;
+      if(w>maxW){ h=Math.round(h*maxW/w); w=maxW; }
+      const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+      cv.getContext('2d').drawImage(img,0,0,w,h);
+      slot.querySelector('.slot-img').src=cv.toDataURL('image/jpeg',0.82);
+      slot.classList.add('has');
+      persist();
+    };
+    img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+deck.querySelectorAll('.imgslot').forEach(slot=>{
+  const input=slot.querySelector('input[type=file]');
+  if(input) input.addEventListener('change',e=>{ if(e.target.files[0]) embedImage(e.target.files[0],slot); });
+  slot.addEventListener('dragover',e=>{e.preventDefault(); if(document.body.classList.contains('editmode')) slot.classList.add('drag');});
+  slot.addEventListener('dragleave',()=>slot.classList.remove('drag'));
+  slot.addEventListener('drop',e=>{e.preventDefault(); slot.classList.remove('drag'); if(e.dataTransfer.files[0]) embedImage(e.dataTransfer.files[0],slot);});
+  const im=slot.querySelector('.slot-img'); if(im && im.getAttribute('src')) slot.classList.add('has');
 });
 
 function buildExportHTML(){

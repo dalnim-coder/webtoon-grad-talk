@@ -156,6 +156,7 @@ body.editmode .imgslot{display:flex}
   font-size:13px;font-weight:600;text-align:center;padding:20px;line-height:1.5}
 .slot-ph svg{width:52px;height:64px;color:#454a63}
 .imgslot.drag{border-color:var(--accent2);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 32%,transparent)}
+body.editmode .imgslot.sel{outline:2px solid var(--accent2);outline-offset:2px}
 .slot-btn{position:absolute;bottom:10px;right:10px;display:none;align-items:center;gap:6px;cursor:pointer;
   background:rgba(13,14,20,.82);border:1px solid var(--line);border-radius:10px;padding:7px 12px;
   font-size:12.5px;font-weight:700;color:var(--ink)}
@@ -205,7 +206,7 @@ body.editmode .slot-btn{display:inline-flex}
         <img class="slot-img" alt="대표작 이미지">
         <div class="slot-ph">
           <svg viewBox="0 0 64 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="4" y="4" width="56" height="34" rx="3"/><circle cx="19" cy="17" r="4.5"/><path d="M9 34l13-12 8 7 9-9 16 15"/><rect x="4" y="44" width="26" height="32" rx="3"/><rect x="34" y="44" width="26" height="14" rx="3"/><rect x="34" y="62" width="26" height="14" rx="3"/></svg>
-          <span>여기에 내 웹툰 이미지<br>드래그하거나 클릭</span>
+          <span>여기에 내 웹툰 이미지<br>드래그 · 클릭 · 붙여넣기(Ctrl+V)</span>
         </div>
         <label class="slot-btn">🖼 이미지<input type="file" accept="image/*" hidden></label>
       </figure>
@@ -343,7 +344,7 @@ body.editmode .slot-btn{display:inline-flex}
         <img class="slot-img" alt="작품 이미지">
         <div class="slot-ph">
           <svg viewBox="0 0 64 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="4" y="4" width="56" height="34" rx="3"/><circle cx="19" cy="17" r="4.5"/><path d="M9 34l13-12 8 7 9-9 16 15"/><rect x="4" y="44" width="26" height="32" rx="3"/><rect x="34" y="44" width="26" height="14" rx="3"/><rect x="34" y="62" width="26" height="14" rx="3"/></svg>
-          <span>여기에 내 작품 한 컷<br>드래그하거나 클릭</span>
+          <span>여기에 내 작품 한 컷<br>드래그 · 클릭 · 붙여넣기(Ctrl+V)</span>
         </div>
         <label class="slot-btn">🖼 이미지<input type="file" accept="image/*" hidden></label>
       </figure>
@@ -499,13 +500,35 @@ function embedImage(file,slot){
   };
   reader.readAsDataURL(file);
 }
+let activeSlot=null;
+function selectSlot(slot){ deck.querySelectorAll('.imgslot.sel').forEach(s=>s.classList.remove('sel')); slot.classList.add('sel'); activeSlot=slot; }
 deck.querySelectorAll('.imgslot').forEach(slot=>{
   const input=slot.querySelector('input[type=file]');
   if(input) input.addEventListener('change',e=>{ if(e.target.files[0]) embedImage(e.target.files[0],slot); });
+  slot.addEventListener('click',()=>{ if(document.body.classList.contains('editmode')) selectSlot(slot); });
   slot.addEventListener('dragover',e=>{e.preventDefault(); if(document.body.classList.contains('editmode')) slot.classList.add('drag');});
   slot.addEventListener('dragleave',()=>slot.classList.remove('drag'));
   slot.addEventListener('drop',e=>{e.preventDefault(); slot.classList.remove('drag'); if(e.dataTransfer.files[0]) embedImage(e.dataTransfer.files[0],slot);});
   const im=slot.querySelector('.slot-img'); if(im && im.getAttribute('src')) slot.classList.add('has');
+});
+
+/* 클립보드 붙여넣기(Ctrl+V)로 이미지 임베드 */
+document.addEventListener('paste',e=>{
+  if(!document.body.classList.contains('editmode')) return;
+  const items=(e.clipboardData||window.clipboardData)&&(e.clipboardData||window.clipboardData).items;
+  if(!items) return;
+  for(let i=0;i<items.length;i++){
+    if(items[i].type && items[i].type.indexOf('image/')===0){
+      const file=items[i].getAsFile();
+      if(file){
+        e.preventDefault();
+        const onSlide=slides[cur].querySelector('.imgslot');
+        const target=onSlide || (activeSlot && deck.contains(activeSlot) ? activeSlot : deck.querySelector('.imgslot'));
+        if(target){ embedImage(file,target); selectSlot(target); }
+      }
+      return;
+    }
+  }
 });
 
 function buildExportHTML(){

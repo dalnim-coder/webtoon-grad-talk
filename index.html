@@ -120,6 +120,20 @@ h2{font-size:clamp(26px,4.4vw,52px);font-weight:800;line-height:1.12;letter-spac
 .hint{position:fixed;bottom:74px;left:50%;transform:translateX(-50%);font-size:12.5px;color:#5a5f78;
   z-index:40;letter-spacing:.04em}
 
+/* ===== edit mode ===== */
+.edit-toolbar{position:fixed;top:14px;right:14px;z-index:60;display:flex;gap:8px}
+.edit-toolbar .btn{padding:9px 14px;font-size:13px}
+.ce{outline:1px dashed transparent;border-radius:6px;transition:outline-color .2s,background .2s}
+body.editmode .ce{outline-color:color-mix(in srgb,var(--accent2) 65%,transparent);cursor:text}
+body.editmode .ce:hover{background:rgba(124,92,255,.10)}
+body.editmode .ce:focus{outline:2px solid var(--accent2);background:rgba(124,92,255,.16)}
+#ebanner{position:fixed;top:13px;left:50%;transform:translateX(-50%);z-index:60;display:none;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));color:#0d0e14;font-weight:800;
+  font-size:13px;padding:9px 18px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.saved-flash{position:fixed;bottom:78px;right:22px;z-index:60;background:#1b6b3a;color:#bfffd0;
+  font-size:12.5px;font-weight:800;padding:8px 14px;border-radius:9px;opacity:0;transition:opacity .3s;pointer-events:none}
+.saved-flash.show{opacity:1}
+
 @media(max-width:760px){
   .g3,.g2,.stats{grid-template-columns:1fr 1fr}
   .bar-row{grid-template-columns:96px 1fr 50px;gap:10px}
@@ -129,6 +143,14 @@ h2{font-size:clamp(26px,4.4vw,52px);font-weight:800;line-height:1.12;letter-spac
 </head>
 <body>
 <div class="progress"><div class="progress-fill" id="pf"></div></div>
+
+<div class="edit-toolbar">
+  <button class="btn" id="editBtn">✏️ 편집</button>
+  <button class="btn" id="exportBtn">💾 내보내기</button>
+  <button class="btn" id="resetBtn">↺ 원래대로</button>
+</div>
+<div id="ebanner">편집 모드 · 글자를 눌러 고치세요 (자동 저장)</div>
+<div class="saved-flash" id="flash">저장됨 ✓</div>
 
 <div class="deck" id="deck">
 
@@ -289,7 +311,24 @@ h2{font-size:clamp(26px,4.4vw,52px);font-weight:800;line-height:1.12;letter-spac
 </nav>
 
 <script>
-const slides=[...document.querySelectorAll('.slide')];
+const deck=document.getElementById('deck');
+const LS_KEY='gradtalk_edits_v1';
+
+/* ---- 편집 내용 직렬화(깨끗하게) ---- */
+function serializeDeck(){
+  const c=deck.cloneNode(true);
+  c.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
+  c.querySelectorAll('.ce').forEach(e=>e.classList.remove('ce'));
+  c.querySelectorAll('.slide').forEach(s=>s.classList.remove('active'));
+  c.querySelectorAll('.reveal').forEach(e=>{ if(e.style && e.style.animation) e.style.animation=''; });
+  return c.innerHTML;
+}
+
+/* ---- 저장된 편집 복원 (슬라이드 빌드 전에) ---- */
+const saved=localStorage.getItem(LS_KEY);
+if(saved){ try{ deck.innerHTML=saved; }catch(e){} }
+
+const slides=[...deck.querySelectorAll('.slide')];
 const total=slides.length;
 let cur=0;
 const pf=document.getElementById('pf');
@@ -299,11 +338,10 @@ const prevBtn=document.getElementById('prev');
 const nextBtn=document.getElementById('next');
 const hint=document.getElementById('hint');
 
-// build dots
+dotsWrap.innerHTML='';
 slides.forEach((_,i)=>{
   const d=document.createElement('div');
-  d.className='dot';
-  d.onclick=()=>go(i);
+  d.className='dot'; d.onclick=()=>go(i);
   dotsWrap.appendChild(d);
 });
 const dots=[...dotsWrap.children];
@@ -315,7 +353,7 @@ function animateCounts(slide){
     const dur=1100; const t0=performance.now();
     function tick(now){
       const p=Math.min((now-t0)/dur,1);
-      const e=1-Math.pow(1-p,3); // easeOutCubic
+      const e=1-Math.pow(1-p,3);
       let v=target*e;
       el.textContent = dec>0 ? v.toFixed(dec) : Math.round(v).toLocaleString('ko-KR');
       if(p<1) requestAnimationFrame(tick);
@@ -331,7 +369,6 @@ function go(i){
   cur=i;
   const s=slides[cur];
   s.classList.add('active');
-  // restart reveal animations
   s.querySelectorAll('.reveal').forEach(el=>{el.style.animation='none';el.offsetHeight;el.style.animation='';});
   animateCounts(s);
   pf.style.width=((cur)/(total-1))*100+'%';
@@ -345,18 +382,76 @@ function go(i){
 nextBtn.onclick=()=>{ cur===total-1 ? go(0) : go(cur+1); };
 prevBtn.onclick=()=>go(cur-1);
 document.addEventListener('keydown',e=>{
+  if(document.activeElement && document.activeElement.isContentEditable) return;
   if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();cur<total-1&&go(cur+1);}
   if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
   if(e.key==='Home')go(0);
   if(e.key==='End')go(total-1);
 });
-// swipe (touch)
 let sx=0;
 document.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
 document.addEventListener('touchend',e=>{
   const dx=e.changedTouches[0].clientX-sx;
   if(Math.abs(dx)>60){ dx<0?(cur<total-1&&go(cur+1)):go(cur-1); }
 },{passive:true});
+
+/* ================= 편집 기능 ================= */
+const EDIT_SEL='h1,h2,h3,.kicker,.lead,.card .num,.li .txt b,.li .txt p,.chip,.stat .label,.bar-row .name,.bar-row .pct,.big-quote';
+const editBtn=document.getElementById('editBtn');
+const exportBtn=document.getElementById('exportBtn');
+const resetBtn=document.getElementById('resetBtn');
+const banner=document.getElementById('ebanner');
+const flash=document.getElementById('flash');
+const editToolbar=document.querySelector('.edit-toolbar');
+
+// 공유 링크(원격 https)에서는 편집 버튼 숨김. 로컬 파일이나 ?edit 일 때만 노출.
+const EDIT_ALLOWED = (location.protocol==='file:') || location.search.indexOf('edit')>-1;
+if(!EDIT_ALLOWED){ editToolbar.style.display='none'; }
+
+let editing=false;
+function setEdit(on){
+  editing=on;
+  deck.querySelectorAll(EDIT_SEL).forEach(el=>{
+    if(on){el.setAttribute('contenteditable','true');el.classList.add('ce');}
+    else{el.removeAttribute('contenteditable');el.classList.remove('ce');}
+  });
+  document.body.classList.toggle('editmode',on);
+  editBtn.textContent = on ? '✓ 편집 끝' : '✏️ 편집';
+  banner.style.display = on ? 'block' : 'none';
+}
+editBtn.onclick=()=>setEdit(!editing);
+
+let saveT;
+function flashSaved(){flash.classList.add('show');clearTimeout(flash._t);flash._t=setTimeout(()=>flash.classList.remove('show'),1200);}
+deck.addEventListener('input',()=>{
+  clearTimeout(saveT);
+  saveT=setTimeout(()=>{ localStorage.setItem(LS_KEY,serializeDeck()); flashSaved(); },400);
+});
+
+function buildExportHTML(){
+  const docEl=document.documentElement.cloneNode(true);
+  const deckC=docEl.querySelector('#deck'); deckC.innerHTML=serializeDeck();
+  const dotsC=docEl.querySelector('#dots'); if(dotsC) dotsC.innerHTML='';
+  docEl.querySelectorAll('.slide').forEach(s=>s.classList.remove('active'));
+  const b=docEl.querySelector('body'); if(b) b.classList.remove('editmode');
+  const bn=docEl.querySelector('#ebanner'); if(bn) bn.style.display='none';
+  const pf2=docEl.querySelector('#pf'); if(pf2) pf2.style.width='0';
+  return '<!DOCTYPE html>\n'+docEl.outerHTML;
+}
+exportBtn.onclick=()=>{
+  if(editing) setEdit(false);
+  const blob=new Blob([buildExportHTML()],{type:'text/html;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='졸업반 특강 인포그래픽.html';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+resetBtn.onclick=()=>{
+  if(confirm('수정한 내용을 모두 지우고 원래대로 되돌릴까요?')){
+    localStorage.removeItem(LS_KEY); location.reload();
+  }
+};
 
 go(0);
 </script>

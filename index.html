@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>졸업반 특강 — 현업 실무 솔직 토크</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<style>
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css');
+
+:root{
+  --bg:#0d0e14;
+  --ink:#f4f5fb;
+  --sub:#aab0c4;
+  --card:#181a26;
+  --line:#2a2d3e;
+  --accent:#7c5cff;
+  --accent2:#00d4ff;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:'Pretendard','Malgun Gothic','맑은 고딕',sans-serif;
+  background:var(--bg); color:var(--ink);
+  overflow:hidden; -webkit-font-smoothing:antialiased;
+}
+
+/* ===== Progress bar ===== */
+.progress{position:fixed;top:0;left:0;right:0;height:4px;background:#1c1e2b;z-index:50}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));
+  transition:width .5s cubic-bezier(.22,1,.36,1);box-shadow:0 0 14px var(--accent)}
+
+/* ===== Deck ===== */
+.deck{position:relative;width:100vw;height:100vh}
+.slide{
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(28px,6vw,90px);opacity:0;visibility:hidden;
+  transform:scale(.985);transition:opacity .55s ease,transform .55s ease,visibility .55s;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, color-mix(in srgb,var(--accent) 22%,transparent), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, color-mix(in srgb,var(--accent2) 16%,transparent), transparent 55%),
+    var(--bg);
+}
+.slide.active{opacity:1;visibility:visible;transform:scale(1)}
+.slide .inner{width:100%;max-width:1080px;margin:0 auto}
+
+/* ===== reveal animation ===== */
+.reveal{opacity:0;transform:translateY(26px)}
+.slide.active .reveal{animation:rise .7s cubic-bezier(.22,1,.36,1) forwards;animation-delay:var(--d,0s)}
+@keyframes rise{to{opacity:1;transform:translateY(0)}}
+
+/* ===== typography ===== */
+.kicker{display:inline-block;font-size:clamp(12px,1.4vw,15px);font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--accent2);margin-bottom:18px;
+  padding:7px 14px;border:1px solid color-mix(in srgb,var(--accent2) 40%,transparent);border-radius:999px}
+h1{font-size:clamp(34px,6.4vw,84px);font-weight:800;line-height:1.08;letter-spacing:-.02em}
+h2{font-size:clamp(26px,4.4vw,52px);font-weight:800;line-height:1.12;letter-spacing:-.02em;margin-bottom:10px}
+.lead{font-size:clamp(16px,2vw,23px);color:var(--sub);line-height:1.6;margin-top:18px;font-weight:500}
+.big-quote{font-size:clamp(28px,5vw,62px);font-weight:800;line-height:1.25;letter-spacing:-.02em}
+.hl{color:transparent;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text}
+.muted{color:var(--sub)}
+
+/* ===== cards / grids ===== */
+.grid{display:grid;gap:18px;margin-top:34px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 24px;
+  transition:transform .3s,border-color .3s}
+.card:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
+.card .num{font-size:13px;font-weight:800;color:var(--accent2);letter-spacing:.1em}
+.card h3{font-size:clamp(18px,2.2vw,24px);font-weight:800;margin:8px 0 8px}
+.card p{font-size:clamp(13.5px,1.5vw,16px);color:var(--sub);line-height:1.55}
+
+/* ===== stat numbers ===== */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:40px}
+.stat .val{font-size:clamp(30px,5.4vw,64px);font-weight:800;line-height:1;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat .unit{font-size:.42em;-webkit-text-fill-color:var(--ink);margin-left:3px;font-weight:700}
+.stat .label{font-size:clamp(13px,1.5vw,16px);color:var(--sub);margin-top:12px;line-height:1.45}
+
+/* ===== bars ===== */
+.bars{margin-top:36px;display:flex;flex-direction:column;gap:22px}
+.bar-row{display:grid;grid-template-columns:200px 1fr 70px;align-items:center;gap:18px}
+.bar-row .name{font-weight:700;font-size:clamp(14px,1.6vw,18px)}
+.bar-track{height:16px;background:#1c1e2b;border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2));
+  transition:width 1.1s cubic-bezier(.22,1,.36,1)}
+.slide.active .bar-fill{width:var(--w)}
+.bar-row .pct{font-weight:800;text-align:right;color:var(--accent2)}
+
+/* ===== list ===== */
+.biglist{margin-top:30px;display:flex;flex-direction:column;gap:16px}
+.li{display:flex;gap:18px;align-items:flex-start;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:20px 22px}
+.li .idx{font-size:clamp(22px,3vw,34px);font-weight:800;color:transparent;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;min-width:46px}
+.li .txt b{font-size:clamp(16px,1.9vw,21px);font-weight:800}
+.li .txt p{color:var(--sub);font-size:clamp(13px,1.5vw,16px);margin-top:6px;line-height:1.55}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:11px 18px;
+  font-size:clamp(13px,1.5vw,16px);font-weight:600;color:var(--ink)}
+.chip b{color:var(--accent2)}
+
+/* ===== controls ===== */
+.controls{position:fixed;bottom:0;left:0;right:0;z-index:50;display:flex;align-items:center;
+  justify-content:space-between;gap:18px;padding:18px clamp(22px,4vw,46px);
+  background:linear-gradient(to top,rgba(13,14,20,.92),transparent)}
+.btn{font-family:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 22px;
+  transition:transform .2s,background .2s,opacity .2s}
+.btn:hover{transform:translateY(-2px);background:#222538}
+.btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent2));border:none;color:#0d0e14}
+.btn:disabled{opacity:.32;cursor:default;transform:none}
+.dots{display:flex;gap:9px;flex:1;justify-content:center}
+.dot{width:9px;height:9px;border-radius:50%;background:#33374b;cursor:pointer;transition:all .3s}
+.dot.on{background:linear-gradient(90deg,var(--accent),var(--accent2));width:26px;border-radius:999px}
+.counter{font-size:14px;font-weight:700;color:var(--sub);min-width:60px;text-align:right}
+.hint{position:fixed;bottom:74px;left:50%;transform:translateX(-50%);font-size:12.5px;color:#5a5f78;
+  z-index:40;letter-spacing:.04em}
+
+@media(max-width:760px){
+  .g3,.g2,.stats{grid-template-columns:1fr 1fr}
+  .bar-row{grid-template-columns:96px 1fr 50px;gap:10px}
+  .counter{display:none}
+}
+</style>
+</head>
+<body>
+<div class="progress"><div class="progress-fill" id="pf"></div></div>
+
+<div class="deck" id="deck">
+
+  <!-- 0. COVER -->
+  <section class="slide" style="--accent:#7c5cff;--accent2:#00d4ff">
+    <div class="inner">
+      <span class="kicker reveal" style="--d:.05s">목원대 웹툰학과 · 졸업반 특강</span>
+      <h1 class="reveal" style="--d:.15s">현업 실무<br><span class="hl">솔직 토크</span></h1>
+      <p class="lead reveal" style="--d:.3s">학교가 못 알려준 거, 오늘 다 풀고 나갈게요.<br>
+        20년차 현업 작가가 데뷔·돈·계약·멘탈을 있는 그대로.</p>
+      <div class="chips reveal" style="--d:.45s">
+        <span class="chip">⏱ 90분 (토크 60 · Q&amp;A 30)</span>
+        <span class="chip">🎤 dalnim · 20년차</span>
+        <span class="chip"><b>슬라이드 9</b>장</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. 구성 -->
+  <section class="slide" style="--accent:#5b8cff;--accent2:#00d4ff">
+    <div class="inner">
+      <span class="kicker reveal">오늘의 흐름</span>
+      <h2 class="reveal" style="--d:.1s">오늘은 <span class="hl">잘 그리는 법</span>, 안 알려줘요</h2>
+      <p class="lead reveal" style="--d:.2s">데뷔하면 일주일 안에 부딪히는 것들로 채웠어요.</p>
+      <div class="grid g3">
+        <div class="card reveal" style="--d:.3s"><div class="num">PART 1</div><h3>데뷔 후 현실</h3><p>데뷔는 골인이 아니라 출발선. 최신 데뷔 루트.</p></div>
+        <div class="card reveal" style="--d:.4s"><div class="num">PART 2</div><h3>돈 · 계약</h3><p>MG·RS, 독소조항, 수입의 진짜 숫자.</p></div>
+        <div class="card reveal" style="--d:.5s"><div class="num">PART 3</div><h3>몸 · 멘탈 · 사람</h3><p>오래 살아남는 법. 직업병과 번아웃.</p></div>
+        <div class="card reveal" style="--d:.6s"><div class="num">PART 4</div><h3>슬럼프</h3><p>없애는 게 아니라 같이 사는 것.</p></div>
+        <div class="card reveal" style="--d:.7s"><div class="num">쓴소리</div><h3>3가지</h3><p>듣기 싫지만 꼭 들어야 하는 말.</p></div>
+        <div class="card reveal" style="--d:.8s"><div class="num">Q&amp;A</div><h3>진짜 질문</h3><p>새벽 3시에 하는 고민들.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 데뷔 -->
+  <section class="slide" style="--accent:#00c2a8;--accent2:#5bffd1">
+    <div class="inner">
+      <span class="kicker reveal">PART 1 · 데뷔</span>
+      <h2 class="reveal" style="--d:.1s">데뷔는 <span class="hl">골인이 아니라 출발선</span></h2>
+      <p class="lead reveal" style="--d:.2s">100미터를 11초에 뛰는 거랑, 그 속도로 42km 뛰는 건 다른 종목이에요.<br>
+        지금 잘하는 건 100미터. 현업은 마라톤.</p>
+      <div class="grid g3">
+        <div class="card reveal" style="--d:.35s"><div class="num">네이버</div><h3>공모전 루트</h3><p>도전 → 베도 → 정식연재. 슈퍼루키전 등 공모전이 주류화.</p></div>
+        <div class="card reveal" style="--d:.45s"><div class="num">카카오</div><h3>CP·스튜디오</h3><p>자유연재 '스테이지' 종료. <b style="color:var(--accent2)">CP 경유가 사실상 주류.</b></p></div>
+        <div class="card reveal" style="--d:.55s"><div class="num">글로벌</div><h3>직접 진출</h3><p>WEBTOON·Tapas·Tappytoon. 수출 1위는 일본(49.5%).</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 돈·계약 -->
+  <section class="slide" style="--accent:#ff8a3d;--accent2:#ffd23d">
+    <div class="inner">
+      <span class="kicker reveal">PART 2 · 돈 · 계약 ⭐</span>
+      <h2 class="reveal" style="--d:.1s">계약서는 <span class="hl">연애편지가 아니에요</span></h2>
+      <div class="biglist">
+        <div class="li reveal" style="--d:.25s"><div class="idx">MG</div><div class="txt"><b>미니멈 개런티 = 미리 받은 빚</b><p>선지급. 그만큼 작품이 벌 때까지 추가 정산 0. 통장에 큰돈 들어와도 내 돈 아님.</p></div></div>
+        <div class="li reveal" style="--d:.35s"><div class="idx">차감</div><div class="txt"><b>선차감(작가 유리) vs 후차감(작가 불리)</b><p>요즘 대부분 후차감 추세 → 제작비를 작가에게 전가. "월 MG + 선차감"이 가장 유리.</p></div></div>
+        <div class="li reveal" style="--d:.45s"><div class="idx">⚠</div><div class="txt"><b>독소조항 1순위 = 매절 계약</b><p>한 번 받고 끝, 2차 수익 0, 내 저작물 추가 창작도 못 함. 2차 저작권 양도 범위 꼭 확인.</p></div></div>
+      </div>
+      <p class="lead reveal" style="--d:.55s">사인 전에 딱 한 사람한테만 보여주세요. <b class="hl">그 5분이 몇 천만 원을 지켜요.</b></p>
+    </div>
+  </section>
+
+  <!-- 4. 숫자로 보는 현실 -->
+  <section class="slide" style="--accent:#ff5d8f;--accent2:#ff9a3d">
+    <div class="inner">
+      <span class="kicker reveal">숫자로 보는 현실</span>
+      <h2 class="reveal" style="--d:.1s">평균만 보고 <span class="hl">안심하지 마세요</span></h2>
+      <div class="stats">
+        <div class="stat reveal" style="--d:.3s"><div class="val"><span data-count="2.29" data-dec="2">0</span><span class="unit">조원</span></div><div class="label">웹툰산업 규모 (2024)<br>7년 연속 성장</div></div>
+        <div class="stat reveal" style="--d:.42s"><div class="val"><span data-count="3800">0</span><span class="unit">만원</span></div><div class="label">연재작가 총수입 <b>중위값</b><br>※ 데뷔 못 한 다수는 제외</div></div>
+        <div class="stat reveal" style="--d:.54s"><div class="val"><span data-count="90">0</span><span class="unit">:10</span></div><div class="label">국감 지적 배분 논란<br>플랫폼 : 작가</div></div>
+        <div class="stat reveal" style="--d:.66s"><div class="val"><span data-count="48">0</span><span class="unit">%</span></div><div class="label">업체 AI 활용<br>주로 기획·사전제작(60%)</div></div>
+      </div>
+      <p class="lead reveal" style="--d:.8s">통계 평균은 <b>“1년 내내 연재한 작가”</b> 기준. 내 작품 매출 = 내 돈이 절대 아니에요.</p>
+    </div>
+  </section>
+
+  <!-- 5. 몸·멘탈 -->
+  <section class="slide" style="--accent:#3d9bff;--accent2:#7c5cff">
+    <div class="inner">
+      <span class="kicker reveal">PART 3 · 몸 · 멘탈 · 사람</span>
+      <h2 class="reveal" style="--d:.1s">여러분은 지금 <span class="hl">신차예요</span></h2>
+      <p class="lead reveal" style="--d:.2s">밤샘은 신차를 레드존에 박아두는 거예요. 멋있는 게 아니라 멍청한 거.</p>
+      <div class="bars">
+        <div class="bar-row reveal" style="--d:.35s"><div class="name">하루 평균 노동</div><div class="bar-track"><div class="bar-fill" style="--w:83%"></div></div><div class="pct">9.9h</div></div>
+        <div class="bar-row reveal" style="--d:.45s"><div class="name">마감 전날</div><div class="bar-track"><div class="bar-fill" style="--w:98%"></div></div><div class="pct">11.8h</div></div>
+        <div class="bar-row reveal" style="--d:.55s"><div class="name">아파도 일한 경험</div><div class="bar-track"><div class="bar-fill" style="--w:41%"></div></div><div class="pct">40.7%</div></div>
+      </div>
+      <p class="lead reveal" style="--d:.7s">편집자는 적이 아니라 <b>독자 대신 미리 화내주는 사람.</b> 어시도 작가예요 — 페이 제때, 정당하게.</p>
+    </div>
+  </section>
+
+  <!-- 6. 슬럼프 -->
+  <section class="slide" style="--accent:#9b6bff;--accent2:#00d4ff">
+    <div class="inner">
+      <span class="kicker reveal">PART 4 · 슬럼프</span>
+      <h2 class="reveal" style="--d:.1s">슬럼프는 <span class="hl">감기 같은 거예요</span></h2>
+      <div class="grid g2">
+        <div class="card reveal" style="--d:.3s"><h3>평생 온다</h3><p>20년차도 와요. 중요한 건 안 걸리는 게 아니라, 걸렸을 때 빨리 낫는 법.</p></div>
+        <div class="card reveal" style="--d:.4s"><h3>연재 = 매주 시험</h3><p>매번 100점 노리면 죽어요. 80점으로 끝까지 안 빠지는 게 프로.</p></div>
+        <div class="card reveal" style="--d:.5s"><h3>완벽 말고 완성</h3><p>완벽한 한 화 만들고 펑크 내는 것보다, 80점짜리로 꾸준한 게 이겨요.</p></div>
+        <div class="card reveal" style="--d:.6s"><h3>비교는 1년 전의 나랑만</h3><p>남이 아니라, 어제의 나보다 한 칸.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. 쓴소리 -->
+  <section class="slide" style="--accent:#ff4d6d;--accent2:#ff8a3d">
+    <div class="inner">
+      <span class="kicker reveal">듣기 싫지만 꼭 들어야 하는</span>
+      <h2 class="reveal" style="--d:.1s">쓴소리 <span class="hl">3가지</span></h2>
+      <div class="biglist">
+        <div class="li reveal" style="--d:.3s"><div class="idx">01</div><div class="txt"><b>“끝까지 그려본 적 있어요?”</b><p>편집자는 3화 보고 50화를 버틸지 봐요. → 졸업 전 단편 하나라도 완결 내보기.</p></div></div>
+        <div class="li reveal" style="--d:.42s"><div class="idx">02</div><div class="txt"><b>“내 취향만 고집하면 데뷔 늦어요.”</b><p>정답은 협상. 내 취향 30 : 시장 70으로 시작 → 이름값 생기면 비율 늘리기.</p></div></div>
+        <div class="li reveal" style="--d:.54s"><div class="idx">03</div><div class="txt"><b>“재능 말고 엉덩이 힘.”</b><p>매일 그리는 사람을 가끔 천재가 못 이겨요. 그리니까 의욕이 따라와요.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Q&A -->
+  <section class="slide" style="--accent:#00b3ff;--accent2:#5bffd1">
+    <div class="inner">
+      <span class="kicker reveal">Q&amp;A · 30분</span>
+      <h2 class="reveal" style="--d:.1s">새벽 3시에 하는 <span class="hl">진짜 질문</span></h2>
+      <p class="lead reveal" style="--d:.2s">민망해서 손 못 드는 질문은 <b>익명 쪽지</b>로 받을게요.</p>
+      <div class="grid g3">
+        <div class="card reveal" style="--d:.3s"><div class="num">데뷔 / 투고</div><h3>“읽씹이 정상인가요?”</h3><p>PD는 그림·스토리 중 뭘 먼저 보나, 데뷔작 망하면 끝인가.</p></div>
+        <div class="card reveal" style="--d:.4s"><div class="num">돈 / 계약</div><h3>“신인 원고료 진짜 얼마?”</h3><p>그걸로 생활 되나, 절대 양보 말 조항 하나는.</p></div>
+        <div class="card reveal" style="--d:.5s"><div class="num">멘탈 / 체력</div><h3>“악플에 무너진 적?”</h3><p>주간 연재 한 주가 실제로 어떻게 도나.</p></div>
+        <div class="card reveal" style="--d:.6s"><div class="num">AI 시대</div><h3>“저 사양산업 가나요?”</h3><p>AI 써도 되나, 대체 안 되는 무기 하나는. → 도구지 대체 아님.</p></div>
+        <div class="card reveal" style="--d:.7s"><div class="num">진로</div><h3>“어시부터 vs 바로 데뷔”</h3><p>전업 올인 vs 겸업, 대학원 돈값 하나.</p></div>
+        <div class="card reveal" style="--d:.8s"><div class="num">제일 못 묻는</div><h3>“30살까지 못 하면?”</h3><p>손절 타이밍 — 미련인지 근성인지.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. 마무리 -->
+  <section class="slide" style="--accent:#7c5cff;--accent2:#00d4ff">
+    <div class="inner" style="text-align:center">
+      <span class="kicker reveal">20년 버틴 사람이 남기는 말</span>
+      <p class="big-quote reveal" style="--d:.2s">잘 그리는 사람이<br>살아남는 게 아니에요.<br><span class="hl">안 그만두는 사람이<br>작가가 돼요.</span></p>
+      <p class="lead reveal" style="--d:.5s;text-align:center">깨지는 게 끝이 아니에요. 깨지고도 다시 그리는 게 작가예요.<br>
+        졸업 축하해요. 끝까지 그려요 — 막히면 연락해요. 진심이에요. 🖤</p>
+    </div>
+  </section>
+
+</div>
+
+<div class="hint" id="hint">← → 또는 버튼으로 이동</div>
+
+<nav class="controls">
+  <button class="btn" id="prev">← 이전</button>
+  <div class="dots" id="dots"></div>
+  <button class="btn primary" id="next">다음 →</button>
+  <span class="counter" id="counter">1 / 9</span>
+</nav>
+
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+const total=slides.length;
+let cur=0;
+const pf=document.getElementById('pf');
+const counter=document.getElementById('counter');
+const dotsWrap=document.getElementById('dots');
+const prevBtn=document.getElementById('prev');
+const nextBtn=document.getElementById('next');
+const hint=document.getElementById('hint');
+
+// build dots
+slides.forEach((_,i)=>{
+  const d=document.createElement('div');
+  d.className='dot';
+  d.onclick=()=>go(i);
+  dotsWrap.appendChild(d);
+});
+const dots=[...dotsWrap.children];
+
+function animateCounts(slide){
+  slide.querySelectorAll('[data-count]').forEach(el=>{
+    const target=parseFloat(el.dataset.count);
+    const dec=parseInt(el.dataset.dec||'0');
+    const dur=1100; const t0=performance.now();
+    function tick(now){
+      const p=Math.min((now-t0)/dur,1);
+      const e=1-Math.pow(1-p,3); // easeOutCubic
+      let v=target*e;
+      el.textContent = dec>0 ? v.toFixed(dec) : Math.round(v).toLocaleString('ko-KR');
+      if(p<1) requestAnimationFrame(tick);
+      else el.textContent = dec>0 ? target.toFixed(dec) : target.toLocaleString('ko-KR');
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
+function go(i){
+  if(i<0||i>=total) return;
+  slides[cur].classList.remove('active');
+  cur=i;
+  const s=slides[cur];
+  s.classList.add('active');
+  // restart reveal animations
+  s.querySelectorAll('.reveal').forEach(el=>{el.style.animation='none';el.offsetHeight;el.style.animation='';});
+  animateCounts(s);
+  pf.style.width=((cur)/(total-1))*100+'%';
+  counter.textContent=(cur+1)+' / '+total;
+  dots.forEach((d,di)=>d.classList.toggle('on',di===cur));
+  prevBtn.disabled=cur===0;
+  nextBtn.textContent = cur===total-1 ? '처음으로 ↺' : '다음 →';
+  if(cur>0){hint.style.opacity='0';}
+}
+
+nextBtn.onclick=()=>{ cur===total-1 ? go(0) : go(cur+1); };
+prevBtn.onclick=()=>go(cur-1);
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();cur<total-1&&go(cur+1);}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+  if(e.key==='Home')go(0);
+  if(e.key==='End')go(total-1);
+});
+// swipe (touch)
+let sx=0;
+document.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+document.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-sx;
+  if(Math.abs(dx)>60){ dx<0?(cur<total-1&&go(cur+1)):go(cur-1); }
+},{passive:true});
+
+go(0);
+</script>
+</body>
+</html>
